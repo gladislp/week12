@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hit the Mole</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            background: #fff;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        #modal, #endModal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        #modal-content,
+        #endModal .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        }
+
+        #modal-content h2,
+        #endModal .modal-content h2 {
+            margin-top: 0;
+        }
+
+        #start-btn,
+        #endModal button {
+            display: block;
+            width: 40%;
+            margin: 20px auto 0;
+            padding: 10px 0;
+            border: none;
+            background: #6fa86f;
+            color: white;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            text-align: center;
+        }
+
+        #start-btn:hover,
+        #endModal button:hover {
+            background: #45a049;
+        }
+
+        .status-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 400px;
+            flex-wrap: wrap;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }
+
+        .status-box {
+            background: #C19A6B ;
+            border-radius: 25px;
+            box-shadow:
+                inset 0 4px 6px rgba(0, 0, 0, 0.5),
+                inset 0 -4px 6px rgba(255, 255, 255, 0.2); 
+            padding: 10px 30px;
+            font-size: 14px;
+            font-weight: 600;
+            min-width: 120px;
+            flex: 1 1 120px;
+            color: #333;
+            user-select: none;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        #title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3rem;
+            margin: 10px 0;
+            color: #6fa86f;
+            text-shadow: 2px 2px 4px #a8d5a3;
+            user-select: none;
+        }
+
+        #game {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            background-color: #a8d5a3;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 0 10px rgba(50, 100, 50, 0.3);
+            border: 3px solid #6fa86f;
+            width: max-content;
+        }
+
+        .hole {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #C19A6B ;
+            border-radius: 25px;
+            box-shadow:
+                inset 0 4px 6px rgba(0, 0, 0, 0.5),
+                inset 0 -4px 6px rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mole {
+            width: 80%;
+            height: 80%;
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            cursor: pointer;
+        }
+
+        .mole img {
+            width: 100%;
+            height: auto;
+            display: block;
+            user-select: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="modal">
+        <div id="modal-content">
+            <h2>Wortel Dalam Bahaya!</h2>
+            <p>Cepat tangkap 15 tikus yang muncul sebelum mereka mencuri hasil panenmu!</p>
+            <button id="start-btn">Mulai</button>
+        </div>
+    </div>
+
+    <h1 id="title">Hit The Mole</h1>
+
+    <div class="status-container">
+        <div class="status-box">Waktu: <span id="timer">30</span></div>
+        <div class="status-box">Skor: <span id="score">0</span></div>
+    </div>
+
+
+    <div id="game">
+        <div class="hole"><div class="mole"><img src="img/8.png"></div></div>
+        <div class="hole"><div class="mole"><img src="img/8.png"></div></div>
+        <div class="hole"><div class="mole"><img src="img/8.png"></div></div>
+        <div class="hole"><div class="mole"><img src="img/8.png"></div></div>
+        <div class="hole"><div class="mole"><img src="img/8.png"></div></div>
+        <div class="hole"><div class="mole"><img src="img/8.png"></div></div>
+        <div class="hole"><div class="mole"><img src="img/8.png"></div></div>
+        <div class="hole"><div class="mole"><img src="img/8.png"></div></div>
+        <div class="hole"><div class="mole"><img src="img/8.png"></div></div>
+    </div>
+
+    <div id="endModal">
+        <div class="modal-content">
+            <h2></h2>
+            <p><span id="finalScore"></span></p>
+            <button id="restart-btn">OK</button>
+        </div>
+    </div>
+
+    <script>
+        let moleInterval; //interval show mole
+        let timerId; //interval timer
+        let timeLeft; //waktu tersisa
+        let score; //skor
+        let gameOver; //status game
+
+        // show-hide mole
+        function showMole() {
+            $(".mole").hide(); //hide
+            let randomIndex = Math.floor(Math.random() * $(".mole").length); //pilih mole acak
+                $(".mole").eq(randomIndex).fadeIn(200); //show mole durasi animasi 0.2s
+        }
+
+        //game settings
+        function startGame() {
+            score = 0; //reset skor
+            timeLeft = 30; //timer 30s
+            gameOver = false; 
+                $("#score").text(score);
+                $("#timer").text(timeLeft);
+                $(".mole").hide();
+                $("#endModal").hide();
+        //showMole setiap 2s
+        moleInterval = setInterval(showMole, 2000);
+        
+        //timer hitung mundur
+        timerId = setInterval(function() {
+            timeLeft--;
+            $("#timer").text(timeLeft);
+
+            if (timeLeft <= 0) {
+                clearInterval(timerId); //stop timer setelah waktu habis
+                clearInterval(moleInterval); //stop mole setelah waktu habis
+                    $(".mole").hide();
+                gameOver = true;
+            
+            // score
+            if(score >= 15) {
+                $("#endModal h2").text("Kamu Berhasil!");
+                $("#endModal p").text("Selamat! Kamu menangkap 15 tikus. Skor: " + score);
+            } else {
+                $("#endModal h2").text("Kamu Gagal!");
+                $("#endModal p").text("Sayang sekali, Kamu tidak menangkap 15 tikus. Skor: " + score);
+            }
+
+            // hide mole setelah click
+            $("#endModal").fadeIn();
+            }
+        }, 1000);
+        }
+
+        //hide semua mole sebelum start
+        $(document).ready(function() {
+        $(".mole").hide();
+        $("#endModal").hide();
+
+        //start game
+        $("#start-btn").click(function() {
+            $("#modal").fadeOut();
+            startGame();
+        });
+
+        //restart game
+        $("#restart-btn").click(function() {
+            $("#endModal").fadeOut();
+            startGame();
+        });
+
+        $(document).on("click", ".mole", function() {
+            if (gameOver) return; //game selesai, klik diabaikan
+
+            //skor bertambah
+            score++;
+            $("#score").text(score);
+            $(this).hide();
+        });
+        });
+    </script>
+</body>
+</html>
